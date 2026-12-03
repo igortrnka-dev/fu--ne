@@ -29,6 +29,15 @@ window.FUNE_I18N = {
     'GDPR Compliance': 'GDPR',
     'Data Protection': 'Ochrana údajov',
 
+    /* Scroll story */
+    'How it comes together': 'Ako to do seba zapadá',
+    'Create': 'Tvor',
+    'Photos and videos of your AI model, in her face and her style.': 'Fotky a videá tvojej AI modelky, s jej tvárou a v jej štýle.',
+    'Automate': 'Automatizuj',
+    'Fan chat, the weekly plan and posting run on their own.': 'Chat s fanúšikmi, týždenný plán aj publikovanie bežia samy.',
+    'Scale': 'Škáluj',
+    'Every model, every fan and every dollar in one place.': 'Každá modelka, každý fanúšik a každý dolár na jednom mieste.',
+
     /* Hero */
     'You create,': 'Vy tvoríte,',
     'we automate.': 'my automatizujeme.',

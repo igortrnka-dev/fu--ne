@@ -1274,3 +1274,44 @@ body.menu-open .menu nav a { opacity: 1; transform: none; }
 .rl > span { display: block; transition: transform .5s cubic-bezier(.2, .7, .1, 1); transition-delay: calc(var(--i) * 16ms); }
 .rl > span + span { position: absolute; left: 0; top: 100%; }
 .has-roll:hover .rl > span, .has-roll:focus-visible .rl > span { transform: translateY(-100%); }
+
+/* ---------- Scroll story: a gem assembles as you scroll ----------
+   The section is three screens tall; its content stays pinned while the canvas plays the frames in
+   assets/gem (script.js). The frames have a white background, so multiply puts the gem straight on
+   the page colour, and the soft mask hides the frame's edge. */
+.gemscroll { position: relative; height: 320vh; }
+/* Sticky makes its own stacking context: the page colour has to be inside it for multiply to work. */
+.gs-pin { position: sticky; top: 0; height: 100vh; height: 100svh; display: grid; place-items: center; overflow: hidden; background: var(--bg); }
+.gs-canvas {
+  width: min(1240px, 100%); height: auto; aspect-ratio: 1280 / 716;
+  mix-blend-mode: multiply;
+  -webkit-mask-image: radial-gradient(ellipse 64% 66% at 50% 50%, #000 60%, transparent 100%);
+  mask-image: radial-gradient(ellipse 64% 66% at 50% 50%, #000 60%, transparent 100%);
+}
+.gs-copy { position: absolute; left: var(--pad); bottom: 10vh; width: min(460px, calc(100% - 2 * var(--pad))); height: 190px; }
+.gs-step { position: absolute; left: 0; bottom: 0; opacity: 0; transform: translateY(20px); transition: opacity .5s var(--ease), transform .5s var(--ease); }
+.gs-step.on { opacity: 1; transform: none; }
+.gs-step small { display: block; margin-bottom: 16px; padding-left: 14px; border-left: 1px solid var(--accent); font-size: 15px; color: var(--muted); }
+.gs-step h3 { font-size: clamp(44px, 5.4vw, 84px); font-weight: 500; line-height: 1; letter-spacing: -0.05em; color: var(--text); }
+.gs-step p { margin-top: 14px; max-width: 400px; font-size: 18px; line-height: 1.4; color: var(--muted); }
+.gs-rail { position: absolute; right: var(--pad); top: 50%; transform: translateY(-50%); display: grid; gap: 8px; }
+.gs-rail i { display: block; width: 2px; height: 30px; border-radius: 2px; background: var(--line); transition: background .35s, height .35s var(--ease); }
+.gs-rail i.on { height: 56px; background: var(--accent); }
+@media (max-width: 760px) {
+  .gemscroll { height: 260vh; }
+  /* The gem is small in a 16:9 frame: on a phone the frame is wider than the screen. */
+  .gs-canvas { justify-self: start; width: 170vw; max-width: none; margin-left: -35vw; margin-top: -16vh; }
+  .gs-copy { bottom: 9vh; height: 170px; }
+  .gs-step h3 { font-size: 44px; }
+  .gs-step p { font-size: 16px; }
+  .gs-rail { right: 14px; }
+}
+/* Less motion: no pinning and no playback, the finished gem with the three points under it. */
+@media (prefers-reduced-motion: reduce) {
+  .gemscroll { height: auto; padding: 60px 0; }
+  .gs-pin { position: static; height: auto; display: block; }
+  .gs-canvas { display: block; margin: 0 auto; }
+  .gs-copy { position: static; width: auto; height: auto; display: grid; gap: 28px; padding: 0 var(--pad); }
+  .gs-step { position: static; opacity: 1; transform: none; }
+  .gs-rail { display: none; }
+}

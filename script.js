@@ -610,12 +610,76 @@
     });
   };
 
+  /* ---------- Scroll story: the gem's frames follow the scroll ----------
+     94 frames in assets/gem (d- for desktop, m- for phones), from the scattered pieces to the whole
+     gem. They start loading shortly before the section comes into view; until a frame has arrived
+     the nearest loaded one is shown. */
+  const gem = $('.gemscroll');
+  let onScrollGem = () => {};
+  if (gem) {
+    const canvas = $('.gs-canvas', gem);
+    const ctx = canvas.getContext('2d');
+    const steps = $$('.gs-step', gem);
+    const ticks = $$('.gs-rail i', gem);
+    const N = 94;
+    // Phones get the smaller frames; decided when loading starts, not when the page opens.
+    let set = 'd';
+    const frames = new Array(N);
+    const ready = (i) => frames[i] && frames[i].complete && frames[i].naturalWidth > 0;
+    let want = reduce ? N - 1 : 0, shown = -1, started = false;
+    const draw = () => {
+      let k = -1;
+      for (let d = 0; d < N && k < 0; d++) {
+        if (ready(want - d)) k = want - d;
+        else if (ready(want + d)) k = want + d;
+      }
+      if (k < 0 || k === shown) return;
+      const img = frames[k];
+      if (canvas.width !== img.naturalWidth) { canvas.width = img.naturalWidth; canvas.height = img.naturalHeight; }
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(img, 0, 0);
+      shown = k;
+    };
+    const load = (i) => {
+      if (i < 0 || i >= N || frames[i]) return;
+      const im = new Image();
+      im.decoding = 'async';
+      im.onload = draw;
+      im.src = `assets/gem/${set}-${String(i + 1).padStart(3, '0')}.webp`;
+      frames[i] = im;
+    };
+    const start = () => {
+      if (started) return;
+      started = true;
+      set = innerWidth <= 760 ? 'm' : 'd';
+      load(want);
+      if (reduce) return;
+      // Every 6th frame first, so there is something close to show anywhere, then the rest.
+      for (let i = 0; i < N; i += 6) load(i);
+      for (let i = 0; i < N; i++) load(i);
+    };
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver((es, io) => { if (es.some(e => e.isIntersecting)) { start(); io.disconnect(); } }, { rootMargin: '150% 0px' }).observe(gem);
+    } else start();
+    onScrollGem = () => {
+      if (reduce) return;
+      const r = gem.getBoundingClientRect();
+      const span = r.height - innerHeight;
+      const p = span > 0 ? Math.min(1, Math.max(0, -r.top / span)) : 0;
+      want = Math.round(p * (N - 1));
+      if (started) draw();
+      const s = p < 0.36 ? 0 : p < 0.7 ? 1 : 2;
+      steps.forEach((el, i) => el.classList.toggle('on', i === s));
+      ticks.forEach((el, i) => el.classList.toggle('on', i === s));
+    };
+  }
+
   /* ---------- Scroll loop ---------- */
   let ticking = false;
   const onScroll = () => {
     if (ticking) return;
     ticking = true;
-    requestAnimationFrame(() => { onScrollProgress(); onScrollWords(); onScrollPoly(); onScrollFloat(); ticking = false; });
+    requestAnimationFrame(() => { onScrollProgress(); onScrollWords(); onScrollPoly(); onScrollFloat(); onScrollGem(); ticking = false; });
   };
   addEventListener('scroll', onScroll, { passive: true });
   addEventListener('resize', onScroll);
