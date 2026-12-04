@@ -764,15 +764,17 @@
   onScroll();
 })();
 
-/* Phone CTA bar: shows once the hero is scrolled past, hides again at the final CTA and Contact. */
+/* Phone CTA bar: shows once the hero is scrolled past (not over the eye intro before it), hides again at the final CTA and Contact. */
 (() => {
   const bar = document.querySelector('[data-cta-bar]');
   if (!bar) return;
   const hero = document.querySelector('.hero');
   const ends = [document.querySelector('.cta-band'), document.querySelector('#contact')].filter(Boolean);
   const seen = new Map();
+  // Past = the hero has gone up out of view, read on every scroll: before it (the eye intro) doesn't
+  // count, and a jump from the intro straight past it is caught too.
   const update = () => {
-    const pastHero = seen.get(hero) === false;
+    const pastHero = Boolean(hero) && hero.getBoundingClientRect().bottom <= 0;
     const atEnd = ends.some((e) => seen.get(e));
     const show = pastHero && !atEnd;
     bar.classList.toggle('show', show);
@@ -783,7 +785,14 @@
     entries.forEach((en) => seen.set(en.target, en.isIntersecting));
     update();
   }, { threshold: 0 });
-  [hero, ...ends].forEach((el) => el && io.observe(el));
+  ends.forEach((el) => io.observe(el));
+  let queued = false;
+  addEventListener('scroll', () => {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(() => { queued = false; update(); });
+  }, { passive: true });
+  update();
 })();
 
 
