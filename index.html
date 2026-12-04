@@ -302,6 +302,26 @@
 
 <main>
 
+<!-- ======================= EYE INTRO ======================= -->
+<!-- Every visit opens on an eye: scrolling zooms into the pupil (assets/eye, script.js) and its
+     black dissolves into the page. -->
+<section class="eyeintro" id="welcome" aria-label="FU—NE">
+  <div class="ei-pin">
+    <canvas class="ei-canvas" width="1280" height="720" aria-hidden="true"></canvas>
+    <div class="ei-shade" aria-hidden="true"></div>
+    <div class="ei-copy">
+      <span class="ei-logo">fu—ne</span>
+      <h2 class="ei-title">Start Generating</h2>
+      <a href="#home" class="ei-skip" data-ei-skip>Skip intro</a>
+    </div>
+    <div class="ei-hint" aria-hidden="true">
+      <span class="ei-mouse"><i></i></span>
+      <span>Scroll to start</span>
+    </div>
+    <div class="ei-fade" aria-hidden="true"></div>
+  </div>
+</section>
+
 <!-- ======================= HERO + STATEMENT ======================= -->
 <div class="intro">
   <canvas class="particles" data-particles="intro"></canvas>

@@ -674,12 +674,90 @@
     };
   }
 
+  /* ---------- Eye intro: frames follow the scroll ----------
+     81 frames in assets/eye (d- 16:9 for wider screens, m- a 3:4 crop for phones), from the whole
+     eye to the black pupil. The first frames load at once, the rest right after; until a frame has
+     arrived the nearest loaded one is shown. */
+  const eye = $('.eyeintro');
+  let onScrollEye = () => {};
+  if (eye) {
+    // Every visit starts at the eye: the browser doesn't bring back the old scroll position (a link
+    // to a section, with #, still goes there).
+    if (!location.hash && 'scrollRestoration' in history) { history.scrollRestoration = 'manual'; scrollTo(0, 0); }
+    const canvas = $('.ei-canvas', eye);
+    const ctx = canvas.getContext('2d');
+    const copy = $('.ei-copy', eye), hint = $('.ei-hint', eye), fade = $('.ei-fade', eye);
+    const N = 81;
+    const set = innerWidth / innerHeight < 0.9 ? 'm' : 'd';
+    const frames = new Array(N);
+    const ready = (i) => frames[i] && frames[i].complete && frames[i].naturalWidth > 0;
+    let want = 0, shown = -1;
+    // The frame fills the screen like object-fit: cover.
+    const draw = () => {
+      let k = -1;
+      for (let d = 0; d < N && k < 0; d++) {
+        if (ready(want - d)) k = want - d;
+        else if (ready(want + d)) k = want + d;
+      }
+      if (k < 0) return;
+      const img = frames[k];
+      const dpr = Math.min(2, devicePixelRatio || 1);
+      const W = Math.round(canvas.clientWidth * dpr), H = Math.round(canvas.clientHeight * dpr);
+      if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; shown = -1; }
+      if (k === shown) return;
+      const s = Math.max(W / img.naturalWidth, H / img.naturalHeight);
+      const w = img.naturalWidth * s, h = img.naturalHeight * s;
+      ctx.drawImage(img, (W - w) / 2, (H - h) / 2, w, h);
+      shown = k;
+    };
+    const load = (i) => {
+      if (i < 0 || i >= N || frames[i]) return;
+      const im = new Image();
+      im.decoding = 'async';
+      im.onload = draw;
+      im.src = `assets/eye/${set}-${String(i + 1).padStart(3, '0')}.webp`;
+      frames[i] = im;
+    };
+    load(0);
+    if (!reduce) {
+      for (let i = 0; i < N; i += 8) load(i);
+      for (let i = 0; i < N; i++) load(i);
+    }
+    // Skip: straight to the page, without playing the rest.
+    const skip = $('[data-ei-skip]', eye);
+    if (skip) skip.addEventListener('click', (e) => {
+      e.preventDefault();
+      const top = eye.offsetTop + eye.offsetHeight;
+      scrollTo({ top, behavior: 'instant' });
+    });
+    onScrollEye = () => {
+      const r = eye.getBoundingClientRect();
+      document.body.classList.toggle('ei-on', r.bottom > innerHeight * 0.5);
+      if (reduce) return;
+      const span = r.height - innerHeight;
+      const p = span > 0 ? Math.min(1, Math.max(0, -r.top / span)) : 0;
+      // 0-0.82: the zoom; 0.82-1: the black dissolves into the page.
+      want = Math.min(N - 1, Math.round((p / 0.82) * (N - 1)));
+      draw();
+      const textOut = Math.min(1, p / 0.16);
+      copy.style.opacity = String(1 - textOut);
+      copy.style.transform = `translateY(${-textOut * 40}px) scale(${1 + textOut * 0.06})`;
+      hint.style.opacity = String(Math.max(0, 1 - p / 0.06));
+      // The end: the page opens out of the pupil as a growing circle (no grey cross-fade).
+      const open = Math.min(1, Math.max(0, (p - 0.82) / 0.16));
+      const eased = 1 - Math.pow(1 - open, 3);
+      fade.style.opacity = open > 0 ? '1' : '0';
+      fade.style.clipPath = `circle(${(eased * 75).toFixed(2)}vmax at 50% 50%)`;
+    };
+    addEventListener('resize', () => { shown = -1; draw(); });
+  }
+
   /* ---------- Scroll loop ---------- */
   let ticking = false;
   const onScroll = () => {
     if (ticking) return;
     ticking = true;
-    requestAnimationFrame(() => { onScrollProgress(); onScrollWords(); onScrollPoly(); onScrollFloat(); onScrollGem(); ticking = false; });
+    requestAnimationFrame(() => { onScrollProgress(); onScrollWords(); onScrollPoly(); onScrollFloat(); onScrollGem(); onScrollEye(); ticking = false; });
   };
   addEventListener('scroll', onScroll, { passive: true });
   addEventListener('resize', onScroll);
