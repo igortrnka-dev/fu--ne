@@ -1,5 +1,5 @@
 {
-  "version": "2.1",
+  "version": "2.2",
   "url": "https://fune-2az2.onrender.com/mac.html",
-  "notes": "Novinka: vlastný prehliadač priamo v appke (⌘⇧B) s kartami a prihláseniami. Odkazy mimo FU—NE sa otvoria v ňom."
+  "notes": "Novinka: asistent vie pracovať v prehliadači appky – otvorí stránky, prečíta ich, vyplní formulár a pred odoslaním sa spýta. Na Instagrame, TikToku a Facebooku len číta."
 }

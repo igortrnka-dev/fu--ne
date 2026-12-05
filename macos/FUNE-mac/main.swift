@@ -91,7 +91,7 @@ let bridgeScript = """
 })();
 """
 
-func makeConfiguration(handler: WKScriptMessageHandler) -> WKWebViewConfiguration {
+func makeConfiguration(handler: WKScriptMessageHandler, browserBridge: Bool = false) -> WKWebViewConfiguration {
     let c = WKWebViewConfiguration()
     c.websiteDataStore = .default()
     c.applicationNameForUserAgent = "Version/26.0 Safari/605.1.15 FUNE-Mac/\(appVersion)"
@@ -100,6 +100,8 @@ func makeConfiguration(handler: WKScriptMessageHandler) -> WKWebViewConfiguratio
     c.preferences.isElementFullscreenEnabled = true
     c.userContentController.addUserScript(WKUserScript(source: bridgeScript, injectionTime: .atDocumentStart, forMainFrameOnly: true))
     c.userContentController.add(WeakHandler(handler), name: "fune")
+    // The assistant's calls for the browser panel (browser-agent.swift): only in the main FU—NE view.
+    if browserBridge { c.userContentController.add(WeakHandler(handler), name: "funeBrowser") }
     return c
 }
 
@@ -427,7 +429,7 @@ final class WebController: NSViewController, WKNavigationDelegate, WKUIDelegate,
         let root = NSView()
         root.wantsLayer = true
         root.layer?.backgroundColor = ink.cgColor
-        web = WKWebView(frame: .zero, configuration: makeConfiguration(handler: self))
+        web = WKWebView(frame: .zero, configuration: makeConfiguration(handler: self, browserBridge: true))
         web.navigationDelegate = self
         web.uiDelegate = self
         web.allowsBackForwardNavigationGestures = true
@@ -634,6 +636,19 @@ final class WebController: NSViewController, WKNavigationDelegate, WKUIDelegate,
 
     // MARK: Notifications and badge from the page
     func userContentController(_ c: WKUserContentController, didReceive m: WKScriptMessage) {
+        if m.name == "funeBrowser" {
+            // Only FU—NE's own page, in the main frame, may drive the panel.
+            guard m.frameInfo.isMainFrame, isOwn(m.frameInfo.request.url ?? web.url), let body = m.body as? [String: Any],
+                  let action = body["action"] as? String, let panel = owner?.panel else { return }
+            let id = body["id"] as? String ?? ""
+            panel.agent(action, body["args"] as? [String: Any] ?? [:]) { [weak self] result in
+                guard !id.isEmpty, let self,
+                      let idJSON = try? JSONSerialization.data(withJSONObject: [id]), let rJSON = try? JSONSerialization.data(withJSONObject: result),
+                      let a = String(data: idJSON, encoding: .utf8), let r = String(data: rJSON, encoding: .utf8) else { return }
+                self.web.evaluateJavaScript("window.__funeBrowserReply && window.__funeBrowserReply(\(a)[0], \(r))", completionHandler: nil)
+            }
+            return
+        }
         guard let body = m.body as? [String: Any], let type = body["type"] as? String else { return }
         switch type {
         case "notify":

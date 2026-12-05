@@ -73,6 +73,11 @@ final class BrowserPanel: NSViewController, WKNavigationDelegate, WKUIDelegate, 
     private var backButton: NSButton!
     private var forwardButton: NSButton!
     private var progressObservers: [NSKeyValueObservation] = []
+    /// The assistant's work here (browser-agent.swift): Stop, and the bar that shows it is working.
+    var agentStopped = false
+    let agentBar = AgentBar()
+    private var agentHide: DispatchWorkItem?
+    var currentWeb: WKWebView? { current?.web }
 
     override func loadView() {
         let root = NSView()
@@ -125,7 +130,13 @@ final class BrowserPanel: NSViewController, WKNavigationDelegate, WKUIDelegate, 
         let line = NSBox()
         line.boxType = .separator
 
-        for v in [bar, scroll, line, holder, progress] as [NSView] {
+        agentBar.isHidden = true
+        agentBar.onStop = { [weak self] in
+            self?.agentStopped = true
+            self?.currentWeb?.stopLoading()
+            self?.agentBar.isHidden = true
+        }
+        for v in [bar, scroll, line, holder, progress, agentBar] as [NSView] {
             v.translatesAutoresizingMaskIntoConstraints = false
             root.addSubview(v)
         }
@@ -152,6 +163,8 @@ final class BrowserPanel: NSViewController, WKNavigationDelegate, WKUIDelegate, 
             progress.leadingAnchor.constraint(equalTo: root.leadingAnchor),
             progress.trailingAnchor.constraint(equalTo: root.trailingAnchor),
             progress.heightAnchor.constraint(equalToConstant: 2.5),
+            agentBar.topAnchor.constraint(equalTo: line.bottomAnchor, constant: 10),
+            agentBar.centerXAnchor.constraint(equalTo: root.centerXAnchor),
         ])
         view = root
 
@@ -269,6 +282,18 @@ final class BrowserPanel: NSViewController, WKNavigationDelegate, WKUIDelegate, 
         owner?.showPanel(true)
     }
     func focusAddress() { view.window?.makeFirstResponder(address) }
+
+    func showAgentBar() {
+        agentHide?.cancel()
+        agentBar.isHidden = false
+    }
+    /// The bar stays a few seconds after the last step, so a run of steps doesn't make it blink.
+    func hideAgentBarSoon() {
+        agentHide?.cancel()
+        let w = DispatchWorkItem { [weak self] in self?.agentBar.isHidden = true }
+        agentHide = w
+        DispatchQueue.main.asyncAfter(deadline: .now() + 6, execute: w)
+    }
 
     @objc func tabTap(_ b: NSButton) {
         guard let t = tabs.first(where: { $0.button === b }) else { return }
