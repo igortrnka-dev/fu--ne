@@ -2,22 +2,39 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-  <key>CFBundleIdentifier</key><string>app.fune.mac</string>
-  <key>CFBundleName</key><string>FU—NE</string>
-  <key>CFBundleDisplayName</key><string>FU—NE</string>
-  <key>CFBundleExecutable</key><string>FUNE</string>
-  <key>CFBundleIconFile</key><string>AppIcon</string>
-  <key>CFBundlePackageType</key><string>APPL</string>
-  <key>CFBundleShortVersionString</key><string>2.0</string>
-  <key>CFBundleVersion</key><string>2</string>
-  <key>NSHumanReadableCopyright</key><string>© 2026 FU—NE</string>
-  <key>NSUserNotificationAlertStyle</key><string>banner</string>
-  <key>CFBundleDevelopmentRegion</key><string>sk</string>
-  <key>LSMinimumSystemVersion</key><string>13.0</string>
-  <key>LSApplicationCategoryType</key><string>public.app-category.productivity</string>
-  <key>NSHighResolutionCapable</key><true/>
-  <key>NSPrincipalClass</key><string>NSApplication</string>
-  <key>NSMicrophoneUsageDescription</key><string>FU—NE potrebuje mikrofón na hlasový chat s asistentom a diktovanie.</string>
-  <key>NSCameraUsageDescription</key><string>FU—NE môže použiť kameru, keď ju stránka požiada (napríklad na fotku).</string>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>sk</string>
+	<key>CFBundleDisplayName</key>
+	<string>FU—NE</string>
+	<key>CFBundleExecutable</key>
+	<string>FUNE</string>
+	<key>CFBundleIconFile</key>
+	<string>AppIcon</string>
+	<key>CFBundleIdentifier</key>
+	<string>app.fune.mac</string>
+	<key>CFBundleName</key>
+	<string>FU—NE</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleShortVersionString</key>
+	<string>2.1</string>
+	<key>CFBundleVersion</key>
+	<string>3</string>
+	<key>LSApplicationCategoryType</key>
+	<string>public.app-category.productivity</string>
+	<key>LSMinimumSystemVersion</key>
+	<string>13.0</string>
+	<key>NSCameraUsageDescription</key>
+	<string>FU—NE môže použiť kameru, keď ju stránka požiada (napríklad na fotku).</string>
+	<key>NSHighResolutionCapable</key>
+	<true/>
+	<key>NSHumanReadableCopyright</key>
+	<string>© 2026 FU—NE</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>FU—NE potrebuje mikrofón na hlasový chat s asistentom a diktovanie.</string>
+	<key>NSPrincipalClass</key>
+	<string>NSApplication</string>
+	<key>NSUserNotificationAlertStyle</key>
+	<string>banner</string>
 </dict>
 </plist>

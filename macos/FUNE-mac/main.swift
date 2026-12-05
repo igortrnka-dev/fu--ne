@@ -1,8 +1,9 @@
 // FU—NE for macOS: a native Mac app around https://www.fu-ne.app (AppKit + WebKit).
 // Sidebar with the app's sections, a unified toolbar, loading progress, an offline screen,
 // Find, zoom, print, several windows, macOS notifications and a Dock badge from the page,
-// and sign-in / payment flows (Stripe, Instagram) in a sheet. Personal build: ad-hoc signed
-// by build.sh. The login lives in WebKit's persistent store, so it stays after quitting.
+// sign-in / payment flows (Stripe, Instagram) in a sheet, a built-in browser panel for every
+// other site (browser-panel.swift) and a check for new versions. Ad-hoc signed by build.sh.
+// The login lives in WebKit's persistent store, so it stays after quitting.
 import AppKit
 import Network
 import UserNotifications
@@ -47,12 +48,21 @@ func isOwn(_ url: URL?) -> Bool {
 }
 
 /// Sign-in and payment pages that come back to FU—NE: they open in a sheet, not in the browser.
+/// Instagram and Facebook only for their sign-in (OAuth) pages; the rest of them opens in the browser panel.
 func isFlow(_ url: URL?) -> Bool {
-    guard let host = url?.host?.lowercased() else { return false }
-    let flows = ["checkout.stripe.com", "billing.stripe.com", "connect.stripe.com", "instagram.com", "www.instagram.com", "api.instagram.com",
-                 "facebook.com", "www.facebook.com", "m.facebook.com", "accounts.google.com", "appleid.apple.com"]
-    return flows.contains(host)
+    guard let url, let host = url.host?.lowercased() else { return false }
+    if ["checkout.stripe.com", "billing.stripe.com", "connect.stripe.com", "accounts.google.com", "appleid.apple.com", "api.instagram.com"].contains(host) { return true }
+    if ["instagram.com", "www.instagram.com", "facebook.com", "www.facebook.com", "m.facebook.com"].contains(host) {
+        let p = url.path.lowercased()
+        return p.contains("/oauth") || p.contains("/dialog/")
+    }
+    return false
 }
+
+/// This build's version (Info.plist), e.g. "2.1".
+let appVersion = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "2.1"
+/// Where the newest version is announced (the website's download page publishes it).
+let updatesURL = URL(string: "https://fune-2az2.onrender.com/assets/download/version.json")!
 
 func symbol(_ name: String, _ label: String) -> NSImage {
     NSImage(systemSymbolName: name, accessibilityDescription: label) ?? NSImage()
@@ -84,7 +94,7 @@ let bridgeScript = """
 func makeConfiguration(handler: WKScriptMessageHandler) -> WKWebViewConfiguration {
     let c = WKWebViewConfiguration()
     c.websiteDataStore = .default()
-    c.applicationNameForUserAgent = "Version/26.0 Safari/605.1.15 FUNE-Mac/2.0"
+    c.applicationNameForUserAgent = "Version/26.0 Safari/605.1.15 FUNE-Mac/\(appVersion)"
     c.mediaTypesRequiringUserActionForPlayback = []
     c.preferences.javaScriptCanOpenWindowsAutomatically = true
     c.preferences.isElementFullscreenEnabled = true
@@ -140,6 +150,10 @@ final class ErrorView: NSView {
     let icon = NSImageView()
     var onRetry: (() -> Void)?
     var onBrowser: (() -> Void)?
+    private weak var retryButton: NSButton?
+    // Return presses "Try again" only while this screen shows (otherwise it would take Return
+    // from the browser panel's address bar).
+    override var isHidden: Bool { didSet { retryButton?.keyEquivalent = isHidden ? "" : "\r" } }
 
     override init(frame: NSRect) {
         super.init(frame: frame)
@@ -159,8 +173,8 @@ final class ErrorView: NSView {
         let retry = NSButton(title: "Skúsiť znova", target: self, action: #selector(retryTap))
         retry.bezelStyle = .rounded
         retry.controlSize = .large
-        retry.keyEquivalent = "\r"
         retry.bezelColor = accent
+        retryButton = retry
         let browser = NSButton(title: "Otvoriť v prehliadači", target: self, action: #selector(browserTap))
         browser.bezelStyle = .rounded
         browser.controlSize = .large
@@ -516,7 +530,7 @@ final class WebController: NSViewController, WKNavigationDelegate, WKUIDelegate,
             return
         }
         decisionHandler(.cancel)
-        if isFlow(url) { owner?.openFlow(url) } else { NSWorkspace.shared.open(url) }
+        if isFlow(url) { owner?.openFlow(url) } else { owner?.openInPanel(url) }
     }
 
     func webView(_ webView: WKWebView, decidePolicyFor response: WKNavigationResponse, decisionHandler: @escaping (WKNavigationResponsePolicy) -> Void) {
@@ -550,9 +564,9 @@ final class WebController: NSViewController, WKNavigationDelegate, WKUIDelegate,
     func webViewWebContentProcessDidTerminate(_ webView: WKWebView) { webView.reload() }
 
     func webView(_ webView: WKWebView, createWebViewWith c: WKWebViewConfiguration, for action: WKNavigationAction, windowFeatures: WKWindowFeatures) -> WKWebView? {
-        // target="_blank": FU—NE opens here, sign-in and payment pages in the sheet, anything else in the browser.
+        // target="_blank": FU—NE opens here, sign-in and payment pages in the sheet, anything else in the browser panel.
         if let u = action.request.url {
-            if isOwn(u) { webView.load(action.request) } else if isFlow(u) { owner?.openFlow(u) } else { NSWorkspace.shared.open(u) }
+            if isOwn(u) { webView.load(action.request) } else if isFlow(u) { owner?.openFlow(u) } else if u.scheme?.hasPrefix("http") == true { owner?.openInPanel(u) } else { NSWorkspace.shared.open(u) }
         }
         return nil
     }
@@ -639,6 +653,8 @@ final class BrowserWindowController: NSWindowController, NSToolbarDelegate, NSWi
     let split = NSSplitViewController()
     let sidebar = SidebarController()
     let content = WebController()
+    let panel = BrowserPanel()
+    private var panelItem: NSSplitViewItem!
     var flowSheet: FlowSheet?
     private var backItem: NSToolbarItem?
     private var forwardItem: NSToolbarItem?
@@ -659,15 +675,23 @@ final class BrowserWindowController: NSWindowController, NSToolbarDelegate, NSWi
         w.delegate = self
 
         content.owner = self
+        panel.owner = self
         let side = NSSplitViewItem(sidebarWithViewController: sidebar)
         side.minimumThickness = 190
         side.maximumThickness = 280
         side.canCollapse = true
         side.isCollapsed = UserDefaults.standard.bool(forKey: "sidebarCollapsed")
         let main = NSSplitViewItem(viewController: content)
-        main.minimumThickness = 560
+        main.minimumThickness = 440
+        // The browser panel on the right: closed until a link or ⌘⇧B opens it.
+        panelItem = NSSplitViewItem(viewController: panel)
+        panelItem.minimumThickness = 360
+        panelItem.canCollapse = true
+        panelItem.holdingPriority = .init(rawValue: 260)
+        panelItem.isCollapsed = !UserDefaults.standard.bool(forKey: "panelOpen")
         split.addSplitViewItem(side)
         split.addSplitViewItem(main)
+        split.addSplitViewItem(panelItem)
         split.splitView.autosaveName = "FUNESplit"
         w.contentViewController = split
         sidebar.onPick = { [weak self] s in self?.load(url(s)) }
@@ -687,6 +711,20 @@ final class BrowserWindowController: NSWindowController, NSToolbarDelegate, NSWi
     required init?(coder: NSCoder) { fatalError() }
 
     func load(_ u: URL) { content.load(u) }
+
+    /// Shows or hides the browser panel; a narrow window gives it the sidebar's room.
+    func showPanel(_ on: Bool) {
+        guard panelItem.isCollapsed == on else { if on { panel.view.window?.makeFirstResponder(panel.address) }; return }
+        if on, let w = window, w.frame.width < 1180, let side = split.splitViewItems.first, !side.isCollapsed { side.animator().isCollapsed = true }
+        panelItem.animator().isCollapsed = !on
+        UserDefaults.standard.set(on, forKey: "panelOpen")
+        if !on { window?.makeFirstResponder(content.web) }
+    }
+    func openInPanel(_ u: URL) { panel.open(u) }
+    @objc func togglePanel() { showPanel(panelItem.isCollapsed) }
+    @objc func newPanelTab() { showPanel(true); panel.newTab(nil) }
+    @objc func closePanelTab() { panel.closeCurrentTab() }
+    @objc func openAddress() { showPanel(true); panel.focusAddress() }
 
     func openFlow(_ u: URL) {
         guard let w = window, flowSheet == nil else { return }
@@ -712,15 +750,16 @@ final class BrowserWindowController: NSWindowController, NSToolbarDelegate, NSWi
 
     func windowWillClose(_ n: Notification) {
         UserDefaults.standard.set(split.splitViewItems.first?.isCollapsed ?? false, forKey: "sidebarCollapsed")
+        UserDefaults.standard.set(!panelItem.isCollapsed, forKey: "panelOpen")
         AppDelegate.shared.windowClosed(self)
     }
 
     // MARK: Toolbar
     static let back = NSToolbarItem.Identifier("back"), forward = NSToolbarItem.Identifier("forward"), reload = NSToolbarItem.Identifier("reload")
-    static let sections = NSToolbarItem.Identifier("sections"), browser = NSToolbarItem.Identifier("browser")
+    static let sections = NSToolbarItem.Identifier("sections"), browser = NSToolbarItem.Identifier("browser"), panelToggle = NSToolbarItem.Identifier("panel")
 
     func toolbarDefaultItemIdentifiers(_ t: NSToolbar) -> [NSToolbarItem.Identifier] {
-        [.toggleSidebar, .sidebarTrackingSeparator, Self.back, Self.forward, .flexibleSpace, Self.sections, .flexibleSpace, Self.reload, Self.browser]
+        [.toggleSidebar, .sidebarTrackingSeparator, Self.back, Self.forward, .flexibleSpace, Self.sections, .flexibleSpace, Self.reload, Self.browser, Self.panelToggle]
     }
     func toolbarAllowedItemIdentifiers(_ t: NSToolbar) -> [NSToolbarItem.Identifier] {
         toolbarDefaultItemIdentifiers(t) + [.space]
@@ -740,7 +779,8 @@ final class BrowserWindowController: NSWindowController, NSToolbarDelegate, NSWi
         case Self.back: backItem = button("chevron.left", "Späť", #selector(goBack)); return backItem
         case Self.forward: forwardItem = button("chevron.right", "Dopredu", #selector(goForward)); return forwardItem
         case Self.reload: return button("arrow.clockwise", "Obnoviť", #selector(reloadPage))
-        case Self.browser: return button("safari", "Otvoriť v prehliadači", #selector(openInBrowser))
+        case Self.browser: return button("safari", "Otvoriť v Safari", #selector(openInBrowser))
+        case Self.panelToggle: return button("sidebar.right", "Prehliadač (⌘⇧B)", #selector(togglePanel))
         case Self.sections:
             let g = NSToolbarItemGroup(itemIdentifier: id, images: mainSections.map { symbol($0.symbol, $0.title) }, selectionMode: .momentary,
                                        labels: mainSections.map(\.title), target: self, action: #selector(sectionTap(_:)))
@@ -809,6 +849,47 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
         }
         monitor.start(queue: .global(qos: .utility))
         NSApp.activate(ignoringOtherApps: true)
+        // A newer version on the website: say so (once a day at most, and not for a skipped one).
+        DispatchQueue.main.asyncAfter(deadline: .now() + 4) { self.checkForUpdates(manual: false) }
+    }
+
+    // MARK: Updates
+    @objc func checkUpdatesMenu() { checkForUpdates(manual: true) }
+    func checkForUpdates(manual: Bool) {
+        let d = UserDefaults.standard
+        if !manual, Date().timeIntervalSince1970 - d.double(forKey: "updateCheckedAt") < 20 * 3600 { return }
+        d.set(Date().timeIntervalSince1970, forKey: "updateCheckedAt")
+        var req = URLRequest(url: updatesURL, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 15)
+        req.setValue("FUNE-Mac/\(appVersion)", forHTTPHeaderField: "User-Agent")
+        URLSession.shared.dataTask(with: req) { data, _, _ in
+            let info = data.flatMap { try? JSONSerialization.jsonObject(with: $0) as? [String: Any] }
+            let latest = info?["version"] as? String
+            let page = (info?["url"] as? String).flatMap(URL.init(string:)) ?? URL(string: "https://www.fu-ne.app/mac")!
+            let notes = info?["notes"] as? String ?? ""
+            DispatchQueue.main.async {
+                guard let latest, latest.compare(appVersion, options: .numeric) == .orderedDescending else {
+                    if manual {
+                        let a = NSAlert()
+                        a.messageText = latest == nil ? "Aktualizácie sa teraz nepodarilo overiť" : "Máš najnovšiu verziu"
+                        a.informativeText = latest == nil ? "Skús to neskôr alebo pozri www.fu-ne.app/mac." : "FU—NE \(appVersion) je aktuálna."
+                        a.runModal()
+                    }
+                    return
+                }
+                if !manual, d.string(forKey: "skippedVersion") == latest { return }
+                let a = NSAlert()
+                a.messageText = "Je dostupná nová verzia FU—NE \(latest)"
+                a.informativeText = (notes.isEmpty ? "" : "\(notes)\n\n") + "Máš verziu \(appVersion). Stiahni novú a nahraď ňou appku v Aplikáciách."
+                a.addButton(withTitle: "Stiahnuť")
+                a.addButton(withTitle: "Neskôr")
+                a.addButton(withTitle: "Preskočiť túto verziu")
+                switch a.runModal() {
+                case .alertFirstButtonReturn: NSWorkspace.shared.open(page)
+                case .alertThirdButtonReturn: d.set(latest, forKey: "skippedVersion")
+                default: break
+                }
+            }
+        }.resume()
     }
 
     @objc func newWindow(_ sender: Any?) {
@@ -873,7 +954,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
                                          attributes: [.font: NSFont.systemFont(ofSize: 11), .foregroundColor: NSColor.secondaryLabelColor])
         NSApp.orderFrontStandardAboutPanel(options: [
             .applicationName: "FU—NE",
-            .applicationVersion: "2.0",
+            .applicationVersion: appVersion,
             .version: "macOS",
             .credits: credits,
             .init(rawValue: "Copyright"): "© 2026 FU—NE",
@@ -900,6 +981,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
 
         _ = sub("FU—NE", [
             item("O aplikácii FU—NE", #selector(about)),
+            item("Skontrolovať aktualizácie…", #selector(checkUpdatesMenu)),
             .separator(),
             item("Skryť FU—NE", #selector(NSApplication.hide(_:)), "h"),
             item("Skryť ostatné", #selector(NSApplication.hideOtherApplications(_:)), "h", [.command, .option]),
@@ -909,10 +991,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
         ])
         _ = sub("Súbor", [
             item("Nové okno", #selector(newWindow(_:)), "n"),
+            item("Nová karta prehliadača", #selector(BrowserWindowController.newPanelTab), "t"),
+            item("Otvoriť adresu…", #selector(BrowserWindowController.openAddress), "l"),
+            item("Zavrieť kartu prehliadača", #selector(BrowserWindowController.closePanelTab), "w", [.command, .option]),
             item("Zavrieť okno", #selector(NSWindow.performClose(_:)), "w"),
             .separator(),
             item("Kopírovať odkaz", #selector(BrowserWindowController.copyLink), "c", [.command, .shift]),
-            item("Otvoriť v prehliadači", #selector(BrowserWindowController.openInBrowser), "o", [.command, .shift]),
+            item("Otvoriť v Safari", #selector(BrowserWindowController.openInBrowser), "o", [.command, .shift]),
             .separator(),
             item("Tlačiť…", #selector(BrowserWindowController.printPage), "p"),
         ])
@@ -935,6 +1020,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
         ])
         _ = sub("Zobraziť", [
             item("Zobraziť/skryť bočný panel", #selector(BrowserWindowController.toggleSidebarMenu), "s", [.command, .control]),
+            item("Zobraziť/skryť prehliadač", #selector(BrowserWindowController.togglePanel), "b", [.command, .shift]),
             .separator(),
             item("Obnoviť", #selector(BrowserWindowController.reloadPage), "r"),
             .separator(),

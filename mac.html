@@ -60,6 +60,7 @@
 
     .feats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; margin-top: 4px; }
     .feats .card { padding: 22px; }
+    .feats.one { grid-template-columns: minmax(0, 1fr); }
     .feats b { display: block; font-size: 17px; font-weight: 500; margin-bottom: 6px; }
     .feats p { font-size: 15px; color: var(--silver); }
 
@@ -115,7 +116,7 @@
         <img class="icon" src="assets/download/fune-mac-icon.png" width="96" height="96" alt="">
         <div>
           <a class="btn" href="assets/download/FU-NE-macOS.zip" download data-sk="Stiahnuť pre macOS"><svg aria-hidden="true"><use href="#i-dl"/></svg><span>Download for macOS</span></a>
-          <p class="meta" data-sk="Verzia 2.0 · 1,1 MB · macOS 13 Ventura alebo novší · Apple čip aj Intel">Version 2.0 · 1.1 MB · macOS 13 Ventura or newer · Apple silicon and Intel</p>
+          <p class="meta" data-sk="Verzia 2.1 · 1,1 MB · macOS 13 Ventura alebo novší · Apple čip aj Intel">Version 2.1 · 1.1 MB · macOS 13 Ventura or newer · Apple silicon and Intel</p>
         </div>
       </div>
     </div>
@@ -153,6 +154,9 @@
     <div class="card"><b data-sk="Notifikácie">Notifications</b><p data-sk="Hotové videá, upozornenia a správy z asistenta priamo v macOS.">Finished videos, alerts and messages from the assistant, right in macOS.</p></div>
     <div class="card"><b data-sk="Hlasový chat">Voice chat</b><p data-sk="Rozprávaj sa s asistentom cez mikrofón ako v prehliadači.">Talk to the assistant through the microphone, as in the browser.</p></div>
   </section>
+  <section class="feats one">
+    <div class="card"><b data-sk="Vlastný prehliadač vedľa FU—NE (⌘⇧B)">Its own browser next to FU—NE (⌘⇧B)</b><p data-sk="Instagram, TikTok, Pinterest či Fanvue v paneli vpravo, s kartami a prihláseniami, ktoré si appka pamätá. Odkazy mimo FU—NE sa otvoria v ňom, fotky a videá z neho presunieš do FU—NE. Appka ti sama dá vedieť, keď vyjde nová verzia.">Instagram, TikTok, Pinterest or Fanvue in a panel on the right, with tabs and sign-ins the app remembers. Links that leave FU—NE open there, and you drag photos and videos from it into FU—NE. The app tells you itself when a new version is out.</p></div>
+  </section>
 
   <h2 data-sk="Keď to nejde">If it doesn't open</h2>
   <div class="faq">
@@ -171,7 +175,7 @@
     </details>
     <details>
       <summary data-sk="Ako ju aktualizujem?">How do I update it?</summary>
-      <p data-sk="Obsah sa aktualizuje sám, lebo appka načítava živé FU—NE. Novú verziu samotnej aplikácie stiahneš tu a staršiu v Aplikáciách nahradíš.">The content updates by itself, because the app loads the live FU—NE. A new version of the app itself is downloaded here and replaces the old one in Applications.</p>
+      <p data-sk="Obsah sa aktualizuje sám, lebo appka načítava živé FU—NE. Keď vyjde nová verzia samotnej aplikácie, appka ti to pri spustení povie (alebo FU—NE → Skontrolovať aktualizácie…). Stiahneš ju tu a staršiu v Aplikáciách nahradíš.">The content updates by itself, because the app loads the live FU—NE. When a new version of the app itself is out, it tells you on launch (or FU—NE → Check for updates…). Download it here and replace the old one in Applications.</p>
     </details>
     <details open>
       <summary data-sk="Mám iPhone alebo Android">I'm on an iPhone or Android</summary>

@@ -24,8 +24,8 @@ done
 iconutil -c icns "$ICONSET" -o "$APP/Contents/Resources/AppIcon.icns"
 
 # One app for Apple silicon and Intel Macs (a universal binary).
-swiftc -O main.swift -o build/FUNE-arm64 -sdk "$SDKROOT" -framework AppKit -framework WebKit -target arm64-apple-macos13.0
-swiftc -O main.swift -o build/FUNE-x86_64 -sdk "$SDKROOT" -framework AppKit -framework WebKit -target x86_64-apple-macos13.0
+swiftc -O main.swift browser-panel.swift -o build/FUNE-arm64 -sdk "$SDKROOT" -framework AppKit -framework WebKit -target arm64-apple-macos13.0
+swiftc -O main.swift browser-panel.swift -o build/FUNE-x86_64 -sdk "$SDKROOT" -framework AppKit -framework WebKit -target x86_64-apple-macos13.0
 lipo -create build/FUNE-arm64 build/FUNE-x86_64 -output "$APP/Contents/MacOS/FUNE"
 cp Info.plist "$APP/Contents/Info.plist"
 codesign --force --deep -s - "$APP"
