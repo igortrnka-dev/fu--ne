@@ -8,7 +8,7 @@ cd "$(dirname "$0")/.."
 
 rm -rf public
 mkdir -p public
-cp index.html dashboard.html styles.css script.js i18n.js dashboard.css dashboard.js public/
+cp index.html dashboard.html mac.html styles.css script.js i18n.js dashboard.css dashboard.js public/
 cp -R assets public/
 
 echo "Built $(find public -type f | wc -l | tr -d ' ') files into public/"
