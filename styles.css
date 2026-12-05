@@ -1315,36 +1315,3 @@ body.menu-open .menu nav a { opacity: 1; transform: none; }
   .gs-step { position: static; opacity: 1; transform: none; }
   .gs-rail { display: none; }
 }
-
-/* ---------- Eye intro: the first screen of every visit ----------
-   Four screens tall; the picture stays pinned while scrolling plays the frames in assets/eye, a
-   zoom into the pupil. The text leaves after the first steps, and at the end the pupil's black
-   dissolves into the page colour, so the hero below follows without a seam. The header waits until
-   the intro is over (body.ei-on, script.js). */
-.eyeintro { position: relative; height: 400vh; background: #000; }
-.ei-pin { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; background: #000; }
-.ei-canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
-.ei-shade { position: absolute; inset: 0; background: radial-gradient(ellipse 70% 60% at 50% 55%, rgba(0, 0, 0, .05), rgba(0, 0, 0, .42)); pointer-events: none; }
-.ei-copy { position: absolute; inset: 0; display: grid; grid-template-rows: auto 1fr auto; justify-items: center; padding: calc(28px + env(safe-area-inset-top)) var(--pad) 0; color: #fff; text-align: center; pointer-events: none; will-change: opacity, transform; }
-.ei-logo { font-size: 34px; font-weight: 500; letter-spacing: -0.06em; color: #fff; text-shadow: 0 2px 24px rgba(0, 0, 0, .35); }
-.ei-title { align-self: center; margin-top: -4vh; font-size: clamp(54px, 10.5vw, 168px); font-weight: 500; line-height: .95; letter-spacing: -0.055em; color: #fff; text-shadow: 0 6px 60px rgba(0, 0, 0, .45); }
-.ei-skip { position: absolute; top: calc(30px + env(safe-area-inset-top)); right: var(--pad); padding: 9px 14px; border-radius: 30px; background: rgba(0, 0, 0, .28); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); color: #fff; font-size: 13px; letter-spacing: -0.01em; pointer-events: auto; transition: background .2s; }
-.ei-skip:hover { background: rgba(0, 0, 0, .5); }
-.ei-hint { position: absolute; left: 50%; bottom: calc(34px + env(safe-area-inset-bottom)); transform: translateX(-50%); display: grid; justify-items: center; gap: 10px; color: #fff; font-size: 14px; letter-spacing: .02em; text-shadow: 0 2px 14px rgba(0, 0, 0, .5); will-change: opacity; }
-.ei-mouse { position: relative; width: 24px; height: 38px; border: 1.5px solid rgba(255, 255, 255, .85); border-radius: 14px; }
-.ei-mouse i { position: absolute; left: 50%; top: 7px; width: 3px; height: 8px; margin-left: -1.5px; border-radius: 2px; background: #fff; animation: ei-wheel 1.6s cubic-bezier(.22, 1, .36, 1) infinite; }
-@keyframes ei-wheel { 0% { opacity: 0; transform: translateY(-3px); } 30% { opacity: 1; } 100% { opacity: 0; transform: translateY(12px); } }
-.ei-fade { position: absolute; inset: 0; background: var(--bg); opacity: 0; clip-path: circle(0 at 50% 50%); pointer-events: none; }
-body.ei-on .header { opacity: 0; pointer-events: none; transform: translateY(-8px); }
-.header { transition: opacity .45s var(--ease), transform .45s var(--ease); }
-@media (max-width: 760px) {
-  .eyeintro { height: 330vh; }
-  .ei-logo { font-size: 28px; }
-  .ei-title { font-size: clamp(46px, 15vw, 72px); }
-}
-/* Less motion: the first frame, the title and the page right below; nothing pinned or played. */
-@media (prefers-reduced-motion: reduce) {
-  .eyeintro { height: 100vh; height: 100svh; }
-  .ei-mouse i { animation: none; opacity: 1; }
-  body.ei-on .header { opacity: 1; pointer-events: auto; transform: none; }
-}
