@@ -36,12 +36,21 @@
     .head-right a { text-decoration: none; color: var(--silver); }
     .head-right a:hover { color: var(--text); }
 
-    .hero { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 4px; margin-top: 24px; }
+    .hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 4px; margin-top: 24px; align-items: start; }
     .card { background: var(--card); border-radius: 8px; padding: 28px; }
     .hero h1 { font-size: clamp(44px, 7vw, 92px); font-weight: 400; letter-spacing: -0.06em; line-height: .95; }
     .hero h1 span { color: var(--accent); }
     .hero p.lead { margin-top: 22px; font-size: 19px; color: var(--silver); max-width: 34ch; }
-    .dl { display: grid; gap: 14px; align-content: center; justify-items: start; }
+    .dl { display: grid; gap: 22px; align-content: start; justify-items: start; }
+    .get { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; margin-top: 8px; }
+    .get > div { display: grid; gap: 10px; justify-items: start; }
+    .guide h2 { margin: 0 0 18px; font-size: clamp(28px, 3.4vw, 40px); }
+    .guide .steps > li { padding: 16px 0; grid-template-columns: 44px minmax(0, 1fr); gap: 10px; background: none; border-radius: 0; border-top: 1px solid var(--line-soft); }
+    .guide .steps > li:first-child { border-top: 0; padding-top: 0; }
+    .guide .steps > li:last-child { padding-bottom: 0; }
+    .guide .steps > li::before { font-size: 22px; }
+    .guide .steps h3 { font-size: 18px; }
+    .guide .steps p, .guide .steps li li { font-size: 15px; }
     .btn { display: inline-flex; align-items: center; gap: 10px; height: 54px; padding: 0 22px; border-radius: 12px; font: inherit; font-size: 17px; font-weight: 500; text-decoration: none;
       color: var(--accent-ink); background: var(--accent); box-shadow: 0 10px 30px -14px rgba(var(--accent-rgb), .9); transition: background .2s var(--ease), transform .2s var(--ease); }
     .btn:hover { background: var(--accent-hover); transform: translateY(-1px); }
@@ -77,7 +86,7 @@
 
     @media (max-width: 860px) {
       .hero, .feats { grid-template-columns: minmax(0, 1fr); }
-      .steps > li { grid-template-columns: minmax(0, 1fr); gap: 6px; padding: 20px; }
+      .guide .steps > li { grid-template-columns: 36px minmax(0, 1fr); }
       .card { padding: 22px; }
     }
   </style>
@@ -99,14 +108,43 @@
 
 <main class="wrap">
   <section class="hero">
-    <div class="card">
+    <div class="card dl">
       <h1>FU—NE<br><span data-sk="pre Mac">for Mac</span></h1>
       <p class="lead" data-sk="Celé FU—NE vo vlastnom okne: asistent, obsah, modelky aj fanúšikovia. S notifikáciami a hlasovým chatom.">All of FU—NE in its own window: the assistant, content, models and fans. With notifications and voice chat.</p>
+      <div class="get">
+        <img class="icon" src="assets/download/fune-mac-icon.png" width="96" height="96" alt="">
+        <div>
+          <a class="btn" href="assets/download/FU-NE-macOS.zip" download data-sk="Stiahnuť pre macOS"><svg aria-hidden="true"><use href="#i-dl"/></svg><span>Download for macOS</span></a>
+          <p class="meta" data-sk="Verzia 2.0 · 1,1 MB · macOS 13 Ventura alebo novší · Apple čip aj Intel">Version 2.0 · 1.1 MB · macOS 13 Ventura or newer · Apple silicon and Intel</p>
+        </div>
+      </div>
     </div>
-    <div class="card dl">
-      <img class="icon" src="assets/download/fune-mac-icon.png" width="96" height="96" alt="">
-      <a class="btn" href="assets/download/FU-NE-macOS.zip" download data-sk="Stiahnuť pre macOS"><svg aria-hidden="true"><use href="#i-dl"/></svg><span>Download for macOS</span></a>
-      <p class="meta" data-sk="Verzia 2.0 · 1,1 MB · macOS 13 Ventura alebo novší · Apple čip aj Intel">Version 2.0 · 1.1 MB · macOS 13 Ventura or newer · Apple silicon and Intel</p>
+    <div class="card guide" id="install">
+      <h2 data-sk="Ako ju nainštalovať">How to install it</h2>
+      <ol class="steps">
+        <li><div>
+          <h3 data-sk="Stiahni a rozbaľ">Download and unzip</h3>
+          <p data-sk="Klikni na Stiahnuť pre macOS. Safari zip rozbalí samo; inak naň v priečinku Stiahnuté dvakrát klikni. Vznikne aplikácia FU—NE.">Click Download for macOS. Safari unzips it by itself; otherwise double-click the zip in Downloads. You get the FU—NE app.</p>
+        </div></li>
+        <li><div>
+          <h3 data-sk="Presuň ju do Aplikácií">Move it to Applications</h3>
+          <p data-sk="Potiahni FU—NE do priečinka Aplikácie (Applications) vo Finderi. Starú verziu nahraď.">Drag FU—NE into the Applications folder in Finder. Replace the old version if you have one.</p>
+        </div></li>
+        <li><div>
+          <h3 data-sk="Prvé spustenie: povoľ ju v Nastaveniach">First launch: allow it in Settings</h3>
+          <p data-sk="Aplikácia zatiaľ nie je z App Store, preto ju macOS pri prvom spustení zastaví hláškou „Apple nemohol overiť, že FU—NE neobsahuje malvér“. Klikni na Hotovo (nie Presunúť do koša) a potom:">The app isn't from the App Store yet, so the first time macOS stops it with “Apple could not verify FU—NE is free of malware”. Click Done (not Move to Trash), then:</p>
+          <ol>
+            <li data-sk="Otvor menu Apple (vľavo hore) → Nastavenia systému → Súkromie a bezpečnosť.">Open the Apple menu (top left) → System Settings → Privacy &amp; Security.</li>
+            <li data-sk="Zroluj dole k časti Zabezpečenie. Pri „Aplikácia FU—NE bola zablokovaná“ klikni na Napriek tomu otvoriť.">Scroll down to Security. Next to “FU—NE was blocked”, click Open Anyway.</li>
+            <li data-sk="Potvrď heslom alebo Touch ID a ešte raz klikni na Otvoriť.">Confirm with your password or Touch ID, then click Open once more.</li>
+          </ol>
+          <p class="note" data-sk="Na macOS 14 Sonoma a staršom stačí: v Aplikáciách na FU—NE klikni pravým tlačidlom (alebo s klávesom Control) → Otvoriť → Otvoriť. Toto treba urobiť iba raz.">On macOS 14 Sonoma and older it's enough to right-click (or Control-click) FU—NE in Applications → Open → Open. You only do this once.</p>
+        </div></li>
+        <li><div>
+          <h3 data-sk="Prihlás sa">Sign in</h3>
+          <p data-sk="Prihlás sa svojím FU—NE účtom. Keď sa appka spýta na notifikácie a mikrofón, povoľ ich, ak chceš upozornenia a hlasový chat.">Sign in with your FU—NE account. When the app asks about notifications and the microphone, allow them if you want alerts and voice chat.</p>
+        </div></li>
+      </ol>
     </div>
   </section>
 
@@ -115,32 +153,6 @@
     <div class="card"><b data-sk="Notifikácie">Notifications</b><p data-sk="Hotové videá, upozornenia a správy z asistenta priamo v macOS.">Finished videos, alerts and messages from the assistant, right in macOS.</p></div>
     <div class="card"><b data-sk="Hlasový chat">Voice chat</b><p data-sk="Rozprávaj sa s asistentom cez mikrofón ako v prehliadači.">Talk to the assistant through the microphone, as in the browser.</p></div>
   </section>
-
-  <h2 data-sk="Ako ju nainštalovať">How to install it</h2>
-  <ol class="steps">
-    <li><div>
-      <h3 data-sk="Stiahni a rozbaľ">Download and unzip</h3>
-      <p data-sk="Klikni na Stiahnuť pre macOS. Safari zip rozbalí samo; inak naň v priečinku Stiahnuté dvakrát klikni. Vznikne aplikácia FU—NE.">Click Download for macOS. Safari unzips it by itself; otherwise double-click the zip in Downloads. You get the FU—NE app.</p>
-    </div></li>
-    <li><div>
-      <h3 data-sk="Presuň ju do Aplikácií">Move it to Applications</h3>
-      <p data-sk="Potiahni FU—NE do priečinka Aplikácie (Applications) vo Finderi. Starú verziu nahraď.">Drag FU—NE into the Applications folder in Finder. Replace the old version if you have one.</p>
-    </div></li>
-    <li><div>
-      <h3 data-sk="Prvé spustenie: povoľ ju v Nastaveniach">First launch: allow it in Settings</h3>
-      <p data-sk="Aplikácia zatiaľ nie je z App Store, preto ju macOS pri prvom spustení zastaví hláškou „Apple nemohol overiť, že FU—NE neobsahuje malvér“. Klikni na Hotovo (nie Presunúť do koša) a potom:">The app isn't from the App Store yet, so the first time macOS stops it with “Apple could not verify FU—NE is free of malware”. Click Done (not Move to Trash), then:</p>
-      <ol>
-        <li data-sk="Otvor menu Apple (vľavo hore) → Nastavenia systému → Súkromie a bezpečnosť.">Open the Apple menu (top left) → System Settings → Privacy &amp; Security.</li>
-        <li data-sk="Zroluj dole k časti Zabezpečenie. Pri „Aplikácia FU—NE bola zablokovaná“ klikni na Napriek tomu otvoriť.">Scroll down to Security. Next to “FU—NE was blocked”, click Open Anyway.</li>
-        <li data-sk="Potvrď heslom alebo Touch ID a ešte raz klikni na Otvoriť.">Confirm with your password or Touch ID, then click Open once more.</li>
-      </ol>
-      <p class="note" data-sk="Na macOS 14 Sonoma a staršom stačí: v Aplikáciách na FU—NE klikni pravým tlačidlom (alebo s klávesom Control) → Otvoriť → Otvoriť. Toto treba urobiť iba raz.">On macOS 14 Sonoma and older it's enough to right-click (or Control-click) FU—NE in Applications → Open → Open. You only do this once.</p>
-    </div></li>
-    <li><div>
-      <h3 data-sk="Prihlás sa">Sign in</h3>
-      <p data-sk="Prihlás sa svojím FU—NE účtom. Keď sa appka spýta na notifikácie a mikrofón, povoľ ich, ak chceš upozornenia a hlasový chat.">Sign in with your FU—NE account. When the app asks about notifications and the microphone, allow them if you want alerts and voice chat.</p>
-    </div></li>
-  </ol>
 
   <h2 data-sk="Keď to nejde">If it doesn't open</h2>
   <div class="faq">
