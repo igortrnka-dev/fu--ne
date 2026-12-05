@@ -22,6 +22,7 @@ window.FUNE_I18N = {
     'Testimonials': 'Referencie',
     'Contact': 'Kontakt',
     'Mac app': 'Aplikácia pre Mac',
+    'Download app': 'Stiahnuť appku',
     'Sign Up': 'Odber noviniek',
     'Log in': 'Prihlásiť sa',
     'Terms of Service': 'Obchodné podmienky',
