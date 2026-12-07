@@ -1,31 +1,35 @@
 /* =========================================================
-   FU—NE · Modular landing page (light edition: white + orange, like the app's light mode)
+   FU—NE · Modular landing page (night edition: black with orange and blue light, like the app)
    ========================================================= */
 
 :root {
   /* Accent – zmeň tu a prefarbí sa celý web */
-  --accent: #EE6A12;
-  --accent-hover: #FF7E2A;
-  --accent-rgb: 238, 106, 18;
+  --accent: #FF6B1F;
+  --accent-hover: #FF8546;
+  --accent-rgb: 255, 107, 31;
   --accent-ink: #FFFFFF;
+  /* Second tone: blue. The two meet in --grad on edges, buttons and glows. */
+  --accent-2: #2F7DFF;
+  --accent-2-rgb: 47, 125, 255;
+  --grad: linear-gradient(90deg, var(--accent), var(--accent-2));
 
-  --bg: #F4F4F1;
-  --bg-deep: #ECECE8;
-  --card: #FFFFFF;
-  --card-2: #EFEFEB;
-  --line: #D4D4CE;
-  --line-soft: #E6E6E1;
-  --muted: #6C6C73;
-  --muted-2: #9C9CA2;
-  --silver: #45464B;
-  --text: #19191C;
+  --bg: #030304;
+  --bg-deep: #000000;
+  --card: #0B0B0D;
+  --card-2: #141417;
+  --line: #26262B;
+  --line-soft: #17171A;
+  --muted: #8C8C95;
+  --muted-2: #5C5C64;
+  --silver: #C4C4CA;
+  --text: #E9E9EC;
   --white: #FFFFFF;
   /* Translucent ink on the page, the strongest text, the page colour as rgb, hero particles. */
-  --ink-rgb: 0, 0, 0;
-  --hi: #000000;
-  --bg-rgb: 244, 244, 241;
-  --particle-rgb: 70, 70, 78;
-  color-scheme: light;
+  --ink-rgb: 255, 255, 255;
+  --hi: #FFFFFF;
+  --bg-rgb: 3, 3, 4;
+  --particle-rgb: 210, 214, 230;
+  color-scheme: dark;
 
   --radius: 8px;
   --radius-btn: 12px;
@@ -1314,4 +1318,124 @@ body.menu-open .menu nav a { opacity: 1; transform: none; }
   .gs-copy { position: static; width: auto; height: auto; display: grid; gap: 28px; padding: 0 var(--pad); }
   .gs-step { position: static; opacity: 1; transform: none; }
   .gs-rail { display: none; }
+}
+
+/* =========================================================
+   Night edition: light streaks, glass and two-tone edges
+   (black page; orange and blue light meet on edges and glows)
+   ========================================================= */
+
+/* Faint warm and cool glow in the page corners, behind everything. */
+body::before {
+  content: ""; position: fixed; inset: 0; z-index: -2; pointer-events: none;
+  background:
+    radial-gradient(45% 40% at 0% 100%, rgba(var(--accent-rgb), .10), transparent 70%),
+    radial-gradient(45% 45% at 100% 0%, rgba(var(--accent-2-rgb), .10), transparent 70%);
+}
+
+/* Hero: diagonal light streaks from the top right, orange glow bottom left, blue top right. */
+.intro {
+  background:
+    radial-gradient(40% 45% at 0% 100%, rgba(var(--accent-rgb), .22), transparent 70%),
+    radial-gradient(45% 55% at 100% 0%, rgba(var(--accent-2-rgb), .22), transparent 70%),
+    var(--bg-deep);
+}
+.intro::before {
+  content: ""; position: absolute; z-index: 1; pointer-events: none;
+  top: -35%; right: -12%; width: 72%; height: 150%;
+  background:
+    linear-gradient(118deg, transparent 44.8%, rgba(140, 185, 255, .95) 45.15%, transparent 45.7%),
+    linear-gradient(118deg, transparent 47.4%, rgba(255, 175, 120, .9) 47.7%, transparent 48.2%),
+    linear-gradient(118deg, transparent 50.2%, rgba(var(--accent-2-rgb), .8) 50.6%, transparent 51.4%),
+    linear-gradient(118deg, transparent 53.2%, rgba(255, 140, 70, .65) 53.8%, transparent 54.8%),
+    linear-gradient(118deg, transparent 56.4%, rgba(var(--accent-2-rgb), .55) 57.4%, transparent 59%),
+    linear-gradient(118deg, transparent 38%, rgba(var(--accent-2-rgb), .2) 48%, rgba(var(--accent-rgb), .22) 56%, rgba(var(--accent-2-rgb), .18) 64%, transparent 76%);
+  filter: blur(.8px) saturate(1.25) drop-shadow(0 0 18px rgba(var(--accent-2-rgb), .45));
+  mask-image: linear-gradient(to bottom, #000 0%, #000 58%, transparent 90%);
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 58%, transparent 90%);
+}
+.intro::after { background: linear-gradient(to bottom, rgba(var(--bg-rgb), 0), var(--bg)); }
+@media (max-width: 900px) { .intro::before { right: -45%; width: 120%; opacity: .6; } }
+
+/* Header: a glass bar with a hairline edge, always on. */
+.header { padding: 16px var(--pad); }
+.header::before {
+  inset: 12px var(--pad);
+  border-radius: 16px;
+  opacity: 1;
+  background: rgba(10, 10, 12, .55);
+  border: 1px solid rgba(var(--ink-rgb), .08);
+  box-shadow: 0 10px 40px rgba(0, 0, 0, .35);
+  backdrop-filter: blur(16px) saturate(1.3);
+  -webkit-backdrop-filter: blur(16px) saturate(1.3);
+}
+.header > :first-child { margin-left: 16px; }
+.header > :last-child { margin-right: 12px; }
+.login-btn {
+  border: 1px solid transparent; color: var(--hi);
+  background: linear-gradient(#0B0B0D, #0B0B0D) padding-box, var(--grad) border-box;
+  box-shadow: 0 -6px 18px -8px rgba(var(--accent-rgb), .7);
+}
+.login-btn:hover { background: linear-gradient(#141417, #141417) padding-box, var(--grad) border-box; color: var(--hi); border-color: transparent; }
+
+/* Hero tag: a small uppercase pill with a two-tone edge. */
+.hero-tag {
+  border-left: 0; padding: 7px 14px; border-radius: 999px;
+  font-size: 13px; letter-spacing: .06em; text-transform: uppercase; line-height: 1.35; color: var(--text);
+  border: 1px solid transparent;
+  background: linear-gradient(rgba(10, 10, 12, .9), rgba(10, 10, 12, .9)) padding-box, var(--grad) border-box;
+}
+.hero-tag br { display: none; }
+.hero-tag b { font-weight: 500; margin-left: .3em; }
+.hero h1 { color: var(--hi); }
+
+/* Buttons: dark with a two-tone edge and a warm glow on top; the main one glows more. */
+.btn {
+  position: relative;
+  background: linear-gradient(#0D0D10, #0D0D10) padding-box, var(--grad) border-box;
+  border: 1px solid transparent;
+  color: var(--hi);
+  box-shadow: 0 -8px 24px -10px rgba(var(--accent-rgb), .75), 0 10px 30px -14px rgba(var(--accent-2-rgb), .6);
+  transition: background .3s var(--ease), box-shadow .3s var(--ease), transform .3s var(--ease);
+}
+.btn:hover {
+  background: linear-gradient(#17171B, #17171B) padding-box, var(--grad) border-box;
+  box-shadow: 0 -10px 30px -10px rgba(var(--accent-rgb), .9), 0 12px 34px -12px rgba(var(--accent-2-rgb), .75);
+}
+.btn svg { color: var(--accent); }
+.btn.btn-ghost {
+  background: rgba(var(--ink-rgb), .03);
+  border: 1px solid rgba(var(--ink-rgb), .14);
+  box-shadow: none; color: var(--text);
+}
+.btn.btn-ghost:hover { background: rgba(var(--ink-rgb), .07); border-color: rgba(var(--ink-rgb), .24); }
+.btn.btn-ghost svg { color: var(--silver); }
+.sq-btn { background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #fff; }
+.sq-btn:hover { background: linear-gradient(135deg, var(--accent-hover), var(--accent-2)); }
+
+/* Cards: near-black with a hairline and a soft two-tone light along the top edge. */
+.card { border: 1px solid var(--line); box-shadow: inset 0 1px 0 rgba(var(--ink-rgb), .04); }
+.card::after {
+  content: ""; position: absolute; left: 12%; right: 12%; top: 0; height: 1px; pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgba(var(--accent-rgb), .7), rgba(var(--accent-2-rgb), .7), transparent);
+  opacity: .55;
+}
+.hero-card { border: 1px solid rgba(var(--ink-rgb), .1); background: rgba(12, 12, 14, .7); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+.progress { background: var(--grad); }
+@media (prefers-reduced-motion: reduce) { .btn, .btn:hover { transition: none; } }
+.head-cta {
+  background: linear-gradient(#0D0D10, #0D0D10) padding-box, var(--grad) border-box;
+  border: 1px solid transparent; color: var(--hi);
+  box-shadow: 0 -6px 18px -8px rgba(var(--accent-rgb), .8);
+}
+.head-cta:hover { background: linear-gradient(#17171B, #17171B) padding-box, var(--grad) border-box; }
+/* The gem's frames have a white background: inverted (and turned back to orange) they sit on black,
+   and screen keeps only the light of the gem. */
+.gs-canvas { mix-blend-mode: screen; filter: invert(1) hue-rotate(180deg) saturate(1.3) brightness(1.15); }
+@media (max-width: 720px) {
+  .header { padding: 12px 12px; }
+  .header::before { inset: 6px 8px; border-radius: 14px; }
+  .header > :first-child { margin-left: 8px; }
+  .header > :last-child { margin-right: 4px; }
+  .hero-tag { font-size: 11px; padding: 6px 12px; }
 }
