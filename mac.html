@@ -93,63 +93,6 @@
   </style>
 </head>
 <body>
-<!-- Access PIN: until FU—NE opens, this page asks for the PIN first. Visitors coming from
-     www.fu-ne.app/mac (which checks the PIN on the server) bring the pass in the address. A static
-     page can't keep the download hidden from someone who reads the source; the app's update files
-     in /assets/download stay open on purpose (the Mac app reads version.json from there). -->
-<style id="pin-hide">body > :not(#pin-gate) { display: none !important; }</style>
-<div id="pin-gate" style="display:none;min-height:100vh;place-items:center;padding:24px;background:var(--bg)">
-  <form id="pin-form" style="width:min(380px,100%);background:var(--card);border-radius:14px;padding:28px;display:grid;gap:12px;box-shadow:0 20px 50px -20px rgba(0,0,0,.25)">
-    <span style="font:500 11px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)" data-pin-en="Private preview" data-pin-sk="Neverejná verzia">Private preview</span>
-    <h1 style="font-size:24px;font-weight:500;letter-spacing:-0.04em" data-pin-en="FU—NE opens soon." data-pin-sk="FU—NE čoskoro otvárame.">FU—NE opens soon.</h1>
-    <p style="color:var(--muted);font-size:14px" data-pin-en="Enter your access PIN to continue." data-pin-sk="Pokračujte zadaním prístupového PIN kódu.">Enter your access PIN to continue.</p>
-    <input id="pin-input" type="password" inputmode="numeric" autocomplete="one-time-code" maxlength="8" required aria-label="Access PIN" placeholder="PIN"
-      style="font:inherit;font-size:18px;letter-spacing:.3em;padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:var(--card-2);color:var(--text)">
-    <p id="pin-err" role="alert" style="display:none;color:#B52A2A;font-size:14px" data-pin-en="Wrong PIN." data-pin-sk="Nesprávny PIN.">Wrong PIN.</p>
-    <button style="font:inherit;font-weight:500;padding:12px;border:0;border-radius:10px;background:var(--text);color:var(--bg);cursor:pointer" data-pin-en="Continue" data-pin-sk="Pokračovať">Continue</button>
-  </form>
-</div>
-<script>
-  (function () {
-    // sha256("fune-pin:" + PIN) and sha256("fune-pass:" + that), the same as on www.fu-ne.app.
-    var PIN_HASH = '69bf3b4cece9d76f56060fab6993acf7b8e9ac4ebd60bda963e33e275c699da9';
-    var PASS = '7e8c2a978f5c1b15be453d176f2ea47635694b3cfb9de9a7ecd6cdcc39368877';
-    var gate = document.getElementById('pin-gate');
-    var open = function () {
-      var hide = document.getElementById('pin-hide');
-      if (hide) hide.remove();
-      gate.remove();
-    };
-    var store = function () { try { localStorage.setItem('fune-pass', PASS); } catch (e) {} };
-    var m = location.hash.match(/(?:^#|&)pass=([0-9a-f]{64})/);
-    if (m && m[1] === PASS) { store(); history.replaceState(null, '', location.pathname + location.search); }
-    var saved = null;
-    try { saved = localStorage.getItem('fune-pass'); } catch (e) {}
-    if (saved === PASS) { open(); return; }
-
-    // Same language rule as the page below: the saved choice, else Slovak for sk / cs browsers.
-    var lang = null;
-    try { lang = localStorage.getItem('fune-lang'); } catch (e) {}
-    var nav = (navigator.language || '').toLowerCase();
-    lang = lang || (nav.startsWith('sk') || nav.startsWith('cs') ? 'sk' : 'en');
-    if (lang === 'sk') gate.querySelectorAll('[data-pin-sk]').forEach(function (el) { el.textContent = el.getAttribute('data-pin-sk'); });
-    gate.style.display = 'grid';
-    var input = document.getElementById('pin-input');
-    var err = document.getElementById('pin-err');
-    input.focus();
-    var hex = function (buf) { return Array.prototype.map.call(new Uint8Array(buf), function (b) { return ('0' + b.toString(16)).slice(-2); }).join(''); };
-    document.getElementById('pin-form').addEventListener('submit', function (e) {
-      e.preventDefault();
-      var pin = input.value.replace(/\s+/g, '');
-      crypto.subtle.digest('SHA-256', new TextEncoder().encode('fune-pin:' + pin)).then(function (buf) {
-        if (hex(buf) === PIN_HASH) { store(); open(); return; }
-        err.style.display = 'block';
-        input.value = '';
-        input.focus();
-      });
-    });
-  })();
-</script>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
   <symbol id="i-dl" viewBox="0 0 24 24"><path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 19.5h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 </svg>
